@@ -1,0 +1,917 @@
+CREATE DATABASE digital_story_telling;
+USE digital_story_telling;
+drop database digital_story_telling;
+CREATE TABLE User
+ (
+    User_ID INT  PRIMARY KEY,
+    Username VARCHAR(255) NOT NULL UNIQUE,
+    Email VARCHAR(255) NOT NULL UNIQUE,
+    Role  VARCHAR(50) NOT NULL
+);
+
+
+CREATE TABLE Story 
+(
+    Story_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Story_Title VARCHAR(255) NOT NULL,
+    Status ENum('Draft', 'Published', 'Archived') NOT NULL,
+    Content TEXT NOT NULL,
+    User_ID INT NOT NULL,
+    FOREIGN KEY (User_ID) REFERENCES User(User_ID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Chapter
+ (
+    Chapter_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Topic VARCHAR(255) NOT NULL,
+    Name VARCHAR(255) NOT NULL,
+    Story_ID INT NOT NULL,
+    FOREIGN KEY (Story_ID) REFERENCES Story(Story_ID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Subscription
+ (
+    Sub_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Start_Date DATE NOT NULL,
+    End_Date DATE NOT NULL,
+    Story_ID INT NOT NULL,
+    FOREIGN KEY (Story_ID) REFERENCES Story(Story_ID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Payment
+ (
+    Payment_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Total_Payment DECIMAL(10, 2) NOT NULL,
+    Amount DECIMAL(10, 2) NOT NULL,
+    Payment_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Payment_Method VARCHAR(50),
+    Payment_Status ENUM('Pending', 'Completed', 'Failed') NOT NULL,
+    Sub_ID INT NOT NULL,
+    FOREIGN KEY (Sub_ID) REFERENCES Subscription(Sub_ID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Engagement
+ (
+    Engagement_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Type ENUM('Like', 'Comment', 'Share') NOT NULL,
+    Chapter_ID INT NOT NULL,
+    FOREIGN KEY (Chapter_ID) REFERENCES Chapter(Chapter_ID) ON DELETE CASCADE
+);
+
+
+CREATE TABLE Feedback
+ (
+    Feedback_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Content TEXT NOT NULL,
+    User_ID INT NOT NULL,
+    Story_ID INT NOT NULL,
+    Feedback_Date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (User_ID) REFERENCES User(User_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Story_ID) REFERENCES Story(Story_ID) ON DELETE CASCADE
+);
+
+CREATE TABLE Bookmark
+ (
+    Bookmark_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL,  
+    Story_ID INT,  
+    FOREIGN KEY (User_ID) REFERENCES User(User_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Story_ID) REFERENCES Story(Story_ID) ON DELETE CASCADE
+    
+);
+CREATE TABLE Rating 
+(
+    Rating_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL,  
+    Story_ID INT NOT NULL,  
+    FOREIGN KEY (User_ID) REFERENCES User(User_ID) ON DELETE CASCADE,
+    FOREIGN KEY (Story_ID) REFERENCES Story(Story_ID) ON DELETE CASCADE
+);
+
+
+
+-- Drop the Payment and Engagement tables
+DROP TABLE IF EXISTS Rating  ;
+DROP TABLE IF EXISTS Bookmark;
+
+
+-- Add constraints on the Story table
+
+
+ALTER TABLE Story
+ADD CONSTRAINT fk_story_user FOREIGN KEY (User_ID) REFERENCES User(User_ID) ON DELETE CASCADE;
+
+ALTER TABLE Story
+ADD CONSTRAINT unique_title UNIQUE (Title);
+
+
+ALTER TABLE Story
+MODIFY COLUMN Status ENUM('Draft', 'Published', 'Archived') NOT NULL DEFAULT 'Draft';
+
+
+ALTER TABLE Story
+MODIFY COLUMN Content TEXT NOT NULL;
+
+
+
+-- Drop constraints from the Story table
+
+ALTER TABLE Story
+DROP FOREIGN KEY fk_story_user;
+
+
+ALTER TABLE Story
+DROP INDEX unique_title;
+
+ALTER TABLE Story
+MODIFY COLUMN Status ENUM('Draft', 'Published', 'Archived') NULL;
+
+
+ALTER TABLE Story
+MODIFY COLUMN Content TEXT NULL;
+
+-- ADD COLUMN 
+
+ALTER TABLE Story
+ADD COLUMN Description TEXT;
+
+
+
+
+-- DROP COLUMN 
+ALTER TABLE Story
+DROP COLUMN Description;
+    
+ 
+
+
+-- CHANGE THE NAME OF COLUMN
+ALTER TABLE Story CHANGE COLUMN Title Story_Title VARCHAR(255) NOT NULL;
+
+
+
+-- Change the Data Type of a Column
+ALTER TABLE Story MODIFY COLUMN Content VARCHAR(500) NOT NULL;
+
+
+
+-- INSERT RECORD
+    
+INSERT INTO User (User_ID , Username, Email, Role)
+VALUES
+    (1,'john_doe', 'john@example.com', 'Admin'),
+    (2,'jane', 'jane@example.com', 'Editor'),
+    (3,'alice_smith', 'alice@example.com', 'Writer'),
+    (4,'bob_jones', 'bob@example.com', 'Reader'),
+    (5,'charlie_brown', 'charlie@example.com', 'Editor');
+    SELECT * FROM User;
+
+INSERT INTO Story (Story_Title, Status, Content, User_ID)
+VALUES
+    ('The Great Adventure', 'Draft', 'Content for the story', 1),
+    ('A Day in the Life', 'Published', 'Content for the story', 2),
+    ('The Lost Treasure', 'Published', 'Content for the story', 3),
+    ('Mystery of the Mountain', 'Archived', 'Content for the story', 4),
+    ('Life of a Hero', 'Draft', 'Content for the story', 5);
+SELECT * FROM Story;
+
+    
+INSERT INTO Chapter (Topic, Name, Story_ID)
+VALUES
+    ('Adventure', 'Chapter 1', 1),
+    ('Daily Life', 'Chapter 2', 2),
+    ('Treasure Hunt', 'Chapter 3', 3),
+    ('Mountain Escape', 'Chapter 4', 4),
+    ('Hero’s Beginning', 'Chapter 5', 5);
+SELECT * FROM Chapter;
+
+INSERT INTO Subscription (Start_Date, End_Date, Story_ID)
+VALUES
+    ('2024-01-01', '2024-12-31', 1),
+    ('2024-02-01', '2024-06-30', 2),
+    ('2024-03-01', '2024-08-31', 3),
+    ('2024-04-01', '2024-10-31', 4),
+    ('2024-05-01', '2024-09-30', 5);
+SELECT * FROM Subscription;
+    
+
+
+INSERT INTO Feedback (Content, User_ID, Story_ID)
+VALUES
+    ('Great story!', 1, 1),
+    ('Very engaging', 2, 2),
+    ('Exciting plot!', 3, 3),
+    ('Interesting characters', 4, 4),
+    ('Loved it!', 5, 5);
+    SELECT * from Feedback;
+
+
+INSERT INTO Payment (Total_Payment, Amount, Payment_Date, Payment_Method, Payment_Status, Sub_ID) VALUES
+(100.00, 20.00, '2024-01-15', 'Credit Card', 'Completed', 1),
+(150.00, 30.00, '2024-02-10', 'PayPal', 'Completed', 2),
+(120.00, 25.00, '2024-03-20', 'Debit Card', 'Pending', 3),
+(200.00, 40.00, '2024-04-05', 'Bank Transfer', 'Completed', 4),
+(180.00, 36.00, '2024-05-18', 'Credit Card', 'Failed', 5);
+SELECT * FROM Payment;
+
+
+INSERT INTO Engagement (Type, Chapter_ID) VALUES
+('Like', 1),
+('Comment', 2),
+('Share', 3),
+('Like', 4),
+('Comment', 5);
+SELECT * FROM Engagement;
+
+
+UPDATE User
+SET Role = 'Super Admin'
+WHERE User_ID IN (1, 2, 3);
+SELECT * FROM User;
+
+
+
+UPDATE Story
+SET Status = 'Published'
+WHERE Story_ID IN (1, 2, 3);
+SELECT * FROM Story;
+
+
+UPDATE Chapter
+SET Name = 'Updated Chapter Name'
+WHERE Chapter_ID IN (1, 2, 3);
+SELECT * FROM Chapter;
+
+
+UPDATE Subscription
+SET End_Date = '2024-12-31'
+WHERE Sub_ID IN (1, 2, 3);
+SELECT * FROM Subscription;
+
+UPDATE Feedback
+SET Content = 'Amazing story!'
+WHERE Feedback_ID IN (1, 2, 3);
+SELECT * FROM Feedback;
+
+
+UPDATE Engagement
+SET Type = 'Comment' 
+WHERE Engagement_ID = 1;  
+SELECT * FROM Engagement;
+
+UPDATE Engagement
+SET Type = 'Like' 
+WHERE Engagement_ID = 2;  
+SELECT * FROM Engagement;
+
+UPDATE Engagement
+SET Chapter_ID = 4 
+WHERE Engagement_ID = 3;  
+SELECT * FROM Engagement;
+
+
+
+UPDATE Payment
+SET Payment_Status = 'Completed', Amount = 50.00 
+WHERE Payment_ID = 1;  
+SELECT * FROM Payment;
+
+UPDATE Payment
+SET Payment_Method = 'Credit Card', Payment_Status = 'Failed' 
+WHERE Payment_ID = 2;  
+SELECT * FROM Payment;
+
+UPDATE Payment
+SET Total_Payment = 180.00 
+WHERE Payment_ID = 3;  -- Update the Total_Payment for the record with Payment_ID = 3
+SELECT * FROM Payment;
+
+
+DELETE FROM User WHERE User_ID IN (1, 2, 3);
+SELECT * FROM  User;
+
+
+DELETE FROM Story WHERE Story_ID IN (1, 2, 3);
+SELECT * FROM Story;
+
+DELETE FROM Chapter WHERE Chapter_ID IN (1, 2, 3);
+SELECT * FROM Chapter;
+
+DELETE FROM Subscription WHERE Sub_ID IN (1, 2, 3);
+SELECT * FROM Subscription;
+
+DELETE FROM Feedback WHERE Feedback_ID IN (1, 2, 3);
+SELECT * FROM Feedback;
+
+
+DELETE FROM Engagement WHERE Engagement_ID = 1;  
+SELECT * FROM Engagement;
+DELETE FROM Engagement WHERE Engagement_ID = 2;  
+SELECT * FROM Engagement;
+DELETE FROM Engagement WHERE Engagement_ID = 3;  
+SELECT * FROM Engagement;
+
+
+
+DELETE FROM Payment WHERE Payment_ID = 1; 
+SELECT * FROM Payment;
+ DELETE FROM Payment WHERE Payment_ID = 2;
+SELECT * FROM Payment;
+DELETE FROM Payment WHERE Payment_ID = 3; 
+SELECT * FROM Payment;
+  
+-- INNER JOIN: Retrieve story titles and corresponding usernames
+SELECT Story.Story_Title,User.Username
+FROM Story
+INNER JOIN User
+ON 
+Story.User_ID = User.User_ID;
+
+-- LEFT OUTER JOIN : Retrieve all stories, including those without feedback
+SELECT Story.Story_Title,Feedback.Content 
+FROM Story
+LEFT JOIN 
+Feedback
+ON 
+Story.Story_ID = Feedback.Story_ID;
+
+
+-- RIGHT OUTER JOIN: Retrieve all feedback entries, including those not linked to a story
+SELECT Feedback.Content,Story.Story_Title
+FROM Feedback
+RIGHT JOIN Story
+ON 
+Feedback.Story_ID = Story.Story_ID;
+
+-- FULL OUTER JOIN: Retrieve all stories and feedback, regardless of whether they are related
+SELECT Story.Story_Title,Feedback.Content 
+FROM Story
+LEFT JOIN Feedback
+ON 
+Story.Story_ID = Feedback.Story_ID
+UNION
+SELECT Story.Story_Title,Feedback.Content 
+FROM Story
+RIGHT JOIN 
+Feedback
+ON 
+Story.Story_ID = Feedback.Story_ID;
+
+-- SELF JOIN: Find pairs of users who have the same role
+SELECT A.Username AS User1,B.Username AS User2,A.Role
+FROM User A
+INNER JOIN 
+User B
+ON 
+A.Role = B.Role 
+AND A.User_ID < B.User_ID;
+
+-- Aggregate Function 1: Count the number of stories per status
+SELECT Status,
+COUNT(*) AS Story_Count
+FROM Story
+GROUP BY Status;
+
+-- Aggregate Function 2: Calculate total and average payments for each payment method
+SELECT Payment_Method,SUM(Amount) AS Total_Payment,
+AVG(Amount) AS Average_Payment
+FROM Payment
+GROUP BY Payment_Method;
+
+-- Aggregate Function 3: Find the maximum and minimum subscription durations
+SELECT MAX(DATEDIFF(End_Date, Start_Date)) AS Longest_Subscription_Days,
+MIN(DATEDIFF(End_Date, Start_Date)) AS Shortest_Subscription_Days
+FROM Subscription;
+
+
+
+
+
+
+
+
+
+
+
+
+-- View for the User table
+
+CREATE VIEW vw_User AS
+SELECT User_ID, Username, Email
+FROM User;
+select *  from vw_User;
+
+
+-- View for the Story table
+CREATE VIEW vw_Story AS
+SELECT Story_ID, Story_Title, Status, Content
+FROM Story;
+select * from vw_Story;
+
+-- View for the Chapter table
+CREATE VIEW vw_Chapter AS
+SELECT Chapter_ID, Topic, Name
+FROM Chapter;
+select * from vw_Chapter;
+
+
+-- View for the Subscription table
+CREATE VIEW vw_Subscription AS
+SELECT Sub_ID, Start_Date, End_Date
+FROM Subscription;
+select * from vw_Subscription;
+
+-- View for the Feedback table
+CREATE VIEW vw_Feedback AS
+SELECT Feedback_ID, Content, User_ID, Story_ID
+FROM Feedback;
+select * from vw_Feedback;
+
+
+
+-- View for the Engagement table
+CREATE VIEW vw_Engagement AS
+SELECT Engagement_ID, Type
+FROM Engagement;
+select * from vw_Engagement;
+
+
+
+-- View for the Payment table
+CREATE VIEW vw_Payment AS
+SELECT Payment_ID, Total_Payment, Amount, Payment_Date, Payment_Method, Payment_Status
+FROM Payment;
+select * from vw_Payment;
+
+-- Alter the vw_User view to include an additional column (Role)
+ALTER VIEW vw_User AS
+SELECT User_ID, Username, Email, Role
+FROM User;
+select * from vw_User;
+
+-- Alter the vw_Story view to include the 'User_ID' with 'Story_Title' and 'Status'
+ALTER VIEW vw_Story AS
+SELECT Story_ID, Story_Title, Status, Content, User_ID
+FROM Story;
+select * from vw_Story;
+
+-- Alter the vw_Chapter view to add the 'Topic' column
+ALTER VIEW vw_Chapter AS
+SELECT Chapter_ID, Topic, Name, Story_ID
+FROM Chapter;
+select * from vw_Chapter;
+
+-- Alter the vw_Subscription view to calculate the duration of subscriptions
+ALTER VIEW vw_Subscription AS
+SELECT Sub_ID, Start_Date, End_Date, DATEDIFF(End_Date, Start_Date) AS Duration, Story_ID
+FROM Subscription;
+select * from vw_Subscription ;
+
+-- Alter the vw_Feedback view to include feedback date
+ALTER VIEW vw_Feedback AS
+SELECT Feedback_ID, Content, User_ID, Story_ID, Feedback_Date
+FROM Feedback;
+select * from vw_Feedback  ;
+
+-- Alter the vw_Engagement view to include all details of engagement
+ALTER VIEW vw_Engagement AS
+SELECT Engagement_ID, Type, Chapter_ID
+FROM Engagement;
+select * from vw_Engagement ;
+
+-- Alter the vw_Payment view to include payment status and calculate tax (assume 10% tax)
+ALTER VIEW vw_Payment AS
+SELECT Payment_ID, Total_Payment, Amount, Payment_Date, Payment_Method, 
+       Payment_Status, Sub_ID, (Total_Payment * 0.1) AS Tax
+FROM Payment;
+select * from vw_Payment ;
+
+
+/table to drop/
+-- View for the Bookmark table
+CREATE VIEW vw_Bookmark AS
+SELECT Bookmark_ID, User_ID
+FROM Bookmark;
+
+-- View for the Rating table
+CREATE VIEW vw_Rating AS
+SELECT Rating_ID, User_ID
+FROM Rating;
+
+-- Alter the vw_Rating view to include the Role from the User table
+ALTER VIEW vw_Rating AS
+SELECT Rating_ID, User_ID, Story_ID
+FROM Rating r;
+-- Alter the vw_Bookmark view to include the Role from the User table
+ALTER VIEW vw_Bookmark AS
+SELECT Bookmark_ID, User_ID, Story_ID
+FROM Bookmark b;
+
+-- Drop the vw_Bookmark view
+DROP VIEW vw_Bookmark;
+
+-- Drop the vw_Rating view
+DROP VIEW  vw_Rating;
+
+
+-- store procedure calling 
+
+-- for table 1:
+call GetAllUsersWithStories();
+call GetUserWithStoriesByID(1);
+call GetUserWithStoriesByCredentials('john_doe', 'john@example.com');
+call AddUserAndRetrieveStories(8, 'ares_doe', 'ares@example.com', 'Admin');
+
+call GetAllStoriesWithUsers();
+call GetStoriesWithUsersByUserID(1);
+call GetStoriesWithUsersByTitleAndStatus('A Day in the Life',  'Published');
+call AddStoryAndRetrieve('A Day in the Life',  'Published', 'Content for the story', 2);
+
+
+call GetAllChaptersWithStories();
+call GetChaptersWithStoriesByStoryID(1);
+call GetChaptersWithStoriesByTopicAndName('Adventure', 'Chapter 1');
+call AddChapterAndRetrieve( 'Adventure', 'Chapter 1',1,1);
+
+
+call GetAllSubscriptionsWithConditions();
+call GetSubscriptionsWithConditionsByStoryID(2);
+call GetSubscriptionsWithConditionsByDateRange('2024-01-01', '2024-12-31');
+call AddSubscriptionAndRetrieveWithConditions( '2024-01-01', '2024-12-31',9, 1);
+
+
+call GetAllPaymentsWithConditions();
+call GetPaymentsWithConditionsBySubID(1);
+call GetPaymentsWithConditionsByStatusAndMethod('Credit Card', 'Failed');
+call AddPaymentAndRetrieveWithConditions(100.00, 20.00, 'Credit Card', 1);
+
+
+-- nested query:
+
+-- 1
+
+SELECT * 
+FROM User 
+WHERE User_ID > (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Published' 
+    LIMIT 1
+);
+
+-- 2
+SELECT * 
+FROM User 
+WHERE User_ID < (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Archived' 
+    LIMIT 1
+);
+
+-- 3
+SELECT * 
+FROM User 
+WHERE User_ID >= (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Draft' 
+    LIMIT 1
+);
+-- 4
+SELECT * 
+FROM User 
+WHERE User_ID <= (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Published' 
+    ORDER BY Story_ID DESC
+    LIMIT 1
+);
+-- 5
+SELECT * 
+FROM User 
+WHERE User_ID = (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Story_Title = 'The Great Adventure'
+);
+-- 6
+SELECT * 
+FROM User 
+WHERE User_ID != (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Story_Title = 'The Lost Treasure'
+);
+-- 7
+SELECT * 
+FROM User 
+WHERE User_ID IN (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Published'
+);
+-- 8
+SELECT * 
+FROM User 
+WHERE User_ID NOT IN (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Archived'
+);
+
+-- table 2
+
+-- 1
+SELECT * 
+FROM Story 
+WHERE Story_ID > (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Status = 'Published' 
+    LIMIT 1
+);
+
+
+-- 2
+SELECT * 
+FROM Story 
+WHERE Story_ID < (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Status = 'Archived' 
+    LIMIT 1
+);
+
+-- 3
+SELECT * 
+FROM Story 
+WHERE Story_ID >= (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Status = 'Draft' 
+    LIMIT 1
+);
+
+-- 4
+SELECT * 
+FROM Story 
+WHERE Story_ID <= (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Status = 'Published' 
+    ORDER BY Story_ID DESC 
+    LIMIT 1
+);
+
+-- 5
+SELECT * 
+FROM Story 
+WHERE Story_Title = 'The Great Adventure';
+
+-- 6
+SELECT * 
+FROM Story 
+WHERE Status != 'Archived';
+
+-- 7
+SELECT * 
+FROM Story 
+WHERE Story_Title IN ('The Lost Treasure', 'Mystery of the Mountain');
+
+-- 8
+SELECT * 
+FROM Story 
+WHERE User_ID NOT IN (
+    SELECT User_ID 
+    FROM Story 
+    WHERE Status = 'Published'
+);
+-- table 3
+
+-- 1
+
+SELECT * 
+FROM Chapter 
+WHERE Chapter_ID > (
+    SELECT Chapter_ID 
+    FROM Chapter 
+    WHERE Story_ID = (
+        SELECT Story_ID 
+        FROM Story 
+        WHERE Story_Title = 'The Great Adventure'
+    )
+    LIMIT 1
+);
+
+-- 2
+SELECT * 
+FROM Chapter 
+WHERE Chapter_ID < (
+    SELECT Chapter_ID 
+    FROM Chapter 
+    WHERE Story_ID = (
+        SELECT Story_ID 
+        FROM Story 
+        WHERE Story_Title = 'Mystery of the Mountain'
+    )
+    LIMIT 1
+);
+-- 3
+SELECT * 
+FROM Chapter 
+WHERE Chapter_ID >= (
+    SELECT Chapter_ID 
+    FROM Chapter 
+    WHERE Story_ID = (
+        SELECT Story_ID 
+        FROM Story 
+        WHERE Story_Title = 'The Lost Treasure'
+    )
+    LIMIT 1
+);
+
+-- 4
+SELECT * 
+FROM Chapter 
+WHERE Chapter_ID <= (
+    SELECT Chapter_ID 
+    FROM Chapter 
+    WHERE Story_ID = (
+        SELECT Story_ID 
+        FROM Story 
+        WHERE Story_Title = 'Life of a Hero'
+    )
+    ORDER BY Chapter_ID DESC
+    LIMIT 1
+);
+-- 5
+SELECT * 
+FROM Chapter 
+WHERE Name = 'Chapter 1' 
+AND Story_ID = (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Story_Title = 'The Great Adventure'
+);
+-- 6
+SELECT * 
+FROM Chapter 
+WHERE Name != 'Chapter 4' 
+AND Story_ID = (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Story_Title = 'Mystery of the Mountain'
+);
+-- 7
+SELECT * 
+FROM Chapter 
+WHERE Topic IN ('Adventure', 'Daily Life');
+-- 8
+SELECT * 
+FROM Chapter 
+WHERE Story_ID NOT IN (
+    SELECT Story_ID 
+    FROM Story 
+    WHERE Status = 'Published'
+);
+
+
+
+-- correlated query 
+-- table 1
+SELECT * 
+FROM User u
+WHERE EXISTS (
+    SELECT 1
+    FROM Story s
+    WHERE s.User_ID = u.User_ID
+    AND s.Status = 'Published'
+);
+SELECT * 
+FROM User u
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Story s
+    WHERE s.User_ID = u.User_ID
+    AND s.Status = 'Published'
+);
+
+-- table 2
+SELECT * 
+FROM Story s
+WHERE EXISTS (
+    SELECT 1
+    FROM Chapter c
+    WHERE c.Story_ID = s.Story_ID
+);
+SELECT * 
+FROM Story s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Chapter c
+    WHERE c.Story_ID = s.Story_ID
+);
+
+
+-- table 3
+
+
+SELECT * 
+FROM Chapter c
+WHERE EXISTS (
+    SELECT 1
+    FROM Story s
+    INNER JOIN User u ON s.User_ID = u.User_ID
+    WHERE s.Story_ID = c.Story_ID
+    AND u.Role = 'Editor'
+);
+SELECT * 
+FROM Chapter c
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Story s
+    INNER JOIN User u ON s.User_ID = u.User_ID
+    WHERE s.Story_ID = c.Story_ID
+    AND u.Role = 'Editor'
+);
+
+CREATE VIEW All_Info_View AS
+SELECT 
+    u.User_ID, 
+    u.Username, 
+    u.Email, 
+    u.Role, 
+    s.Story_ID, 
+    s.Story_Title, 
+    s.Status AS Story_Status, 
+    c.Chapter_ID, 
+    c.Name AS Chapter_Name, 
+    sub.Sub_ID AS Subscription_ID, 
+    sub.Start_Date, 
+    sub.End_Date, 
+    p.Payment_ID, 
+    p.Total_Payment, 
+    p.Amount, 
+    p.Payment_Date, 
+    p.Payment_Method, 
+    p.Payment_Status
+FROM 
+    User u
+JOIN Story s ON u.User_ID = s.User_ID
+JOIN Chapter c ON s.Story_ID = c.Story_ID
+JOIN Subscription sub ON s.Story_ID = sub.Story_ID
+JOIN Payment p ON sub.Sub_ID = p.Sub_ID;
+select * from All_Info_View;
+
+drop view All_Info_View;
+-- Add a new column in the Story table first (if required)
+ALTER TABLE Story ADD COLUMN Creation_d DATE;
+-- Alter the view to include the new Creation_Date field
+alter VIEW All_Info_View AS
+SELECT 
+    u.User_ID, 
+    u.Username, 
+    u.Email, 
+    u.Role, 
+    s.Story_ID, 
+    s.Story_Title, 
+    s.Status AS Story_Status, 
+    s.Creation_d, -- Added new date column
+    c.Chapter_ID, 
+    c.Name AS Chapter_Name, 
+    sub.Sub_ID AS Subscription_ID, 
+    sub.Start_Date, 
+    sub.End_Date, 
+    p.Payment_ID, 
+    p.Total_Payment, 
+    p.Amount, 
+    p.Payment_Date, 
+    p.Payment_Method, 
+    p.Payment_Status
+FROM 
+    User u
+JOIN Story s ON u.User_ID = s.User_ID
+JOIN Chapter c ON s.Story_ID = c.Story_ID
+JOIN Subscription sub ON s.Story_ID = sub.Story_ID
+JOIN Payment p ON sub.Sub_ID = p.Sub_ID;
+select * from All_Info_View ;
+
+
+  
+DROP DATABASE digital_story_telling;
+
+
+
+
+
+
+
+
+
+
